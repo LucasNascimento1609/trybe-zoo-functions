@@ -1,9 +1,14 @@
 const data = require('../data/zoo_data');
 
-//iniciando o projeto. VAMOS COM TUDO :rocket:
+function getSpeciesByIds(...ids) {
+  // seu código aqui:
+  if (ids.length === 0) {
+    return [];
+  }
 
-function getSpeciesByIds(ids) {
-  // seu código aqui
+  const { species } = data;
+
+  return species.filter((specie) => ids.includes(specie.id));
 }
 
 module.exports = getSpeciesByIds;
