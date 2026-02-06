@@ -1,25 +1,20 @@
-const data = require('../data/zoo_data');
-
-const { species } = data;
+const { species } = require('../data/zoo_data');
 
 function countAnimals(animal) {
-  // seu código aqui:
   if (!animal) {
-    const result = {};
-    species.forEach((specie) => {
-      result[specie.name] = specie.residents.length;
-    });
-    return result;
+    return species.reduce((acc, { name, residents }) => {
+      acc[name] = residents.length;
+      return acc;
+    }, {});
   }
 
-  const selectedAnimal = species.find((specie) => specie.name === animal.specie).residents;
-  const selectedAnimalBySex = selectedAnimal.filter((resident) => resident.sex === animal.sex);
+  const { specie, sex } = animal;
+  const { residents } = species.find(({ name }) => name === specie);
 
-  if (Object.keys(animal).length === 2) {
-    return selectedAnimalBySex.length;
+  if (!sex) {
+    return residents.length;
   }
-
-  return selectedAnimal.length;
+  return residents.filter((resident) => resident.sex === sex).length;
 }
 
 module.exports = countAnimals;
