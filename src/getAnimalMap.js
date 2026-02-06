@@ -1,29 +1,32 @@
 const { species } = require('../data/zoo_data');
 
-function filterResidentsBySex(residents, { sex }) {
-  if (sex) {
-    return residents.filter(({ sex: residentSex }) => residentSex === sex);
-  }
-  return residents;
-}
+function mapAnimalNames(animal, { sorted, sex }) {
+  let { residents } = animal;
 
-function sortResidentsNames(residents, { sorted }) {
-  return sorted ? residents.sort() : residents;
+  if (sex) {
+    residents = residents.filter((resident) => resident.sex === sex);
+  }
+
+  const animalNames = residents.map((resident) => resident.name);
+
+  if (sorted) {
+    animalNames.sort();
+  }
+
+  return { [animal.name]: animalNames };
 }
 
 function getAnimalMap(options) {
-  return species.reduce((acc, specie) => {
-    let result;
+  const emptyMap = { NE: [], NW: [], SE: [], SW: [] };
+  return species.reduce((map, animal) => {
     if (options && options.includeNames) {
-      const residents = filterResidentsBySex(specie.residents, options);
-      const residentsNames = residents.map(({ name }) => name);
-      result = { [specie.name]: sortResidentsNames(residentsNames, options) };
+      const animalNames = mapAnimalNames(animal, options);
+      map[animal.location].push(animalNames);
     } else {
-      result = specie.name;
+      map[animal.location].push(animal.name);
     }
-    acc[specie.location].push(result);
-    return acc;
-  }, { NE: [], NW: [], SE: [], SW: [] });
+    return map;
+  }, emptyMap);
 }
 
 module.exports = getAnimalMap;
