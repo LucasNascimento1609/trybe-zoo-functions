@@ -3,58 +3,38 @@ const { hours, species } = require('../data/zoo_data');
 const DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'];
 const ANIMALS = species.map(({ name }) => name);
 
-function speciesByDay() {
-  return species.reduce((acc, { name, availability }) => {
-    availability.forEach((day) => {
-      acc[day].push(name);
-    });
-    return acc;
-  },
-  { Tuesday: [], Wednesday: [], Thursday: [], Friday: [], Saturday: [], Sunday: [], Monday: [] });
+function getAnimals(day) {
+  const availableSpecies = species.filter((animal) => animal.availability.includes(day));
+  return availableSpecies.map(({ name }) => name);
 }
 
-function zooScheduleObject(exhibition) {
-  return Object.keys(hours).reduce((acc, day) => {
-    if (!acc[day]) {
-      acc[day] = {};
+function createSchedule() {
+  return DAYS.reduce((acc, day) => {
+    let officeHour = `Open from ${hours[day].open}am until ${hours[day].close}pm`;
+    let exhibition = getAnimals(day);
+
+    if (day === 'Monday') {
+      officeHour = 'CLOSED';
+      exhibition = 'The zoo will be closed!';
     }
-    if (exhibition[day].length) {
-      acc[day] = {
-        officeHour: `Open from ${hours[day].open}am until ${hours[day].close}pm`,
-        exhibition: exhibition[day],
-      };
-    } else {
-      acc[day] = { officeHour: 'CLOSED', exhibition: 'The zoo will be closed!' };
-    }
+
+    acc[day] = { officeHour, exhibition };
     return acc;
   }, {});
 }
 
-function daySchedule(zooSchedule, targetDay) {
-  const positionDay = Object.keys(zooSchedule).findIndex((day) => day === targetDay);
-  const [day, schedule] = Object.entries(zooSchedule)[positionDay];
-  return { [day]: schedule };
-}
-
 function getSchedule(scheduleTarget) {
-  const exhibitionSpecies = speciesByDay();
-  const zooSchedule = zooScheduleObject(exhibitionSpecies);
-  if (!scheduleTarget) {
-    return zooSchedule;
+  const schedule = createSchedule();
+
+  if (DAYS.includes(scheduleTarget)) {
+    return { [scheduleTarget]: schedule[scheduleTarget] };
   }
 
-  const isAnimal = ANIMALS.includes(scheduleTarget);
-  const isDay = DAYS.includes(scheduleTarget);
-
-  if (isDay) {
-    return daySchedule(zooSchedule, scheduleTarget);
-  }
-
-  if (isAnimal) {
+  if (ANIMALS.includes(scheduleTarget)) {
     return species.find(({ name }) => name === scheduleTarget).availability;
   }
 
-  return zooSchedule;
+  return schedule;
 }
 
 module.exports = getSchedule;
