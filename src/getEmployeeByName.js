@@ -1,13 +1,13 @@
-const data = require('../data/zoo_data');
+const { employees } = require('../data/zoo_data');
 
 function getEmployeeByName(employeeName) {
-  // seu código aqui:
   if (!employeeName) {
     return {};
   }
 
-  const { employees } = data;
-  return employees.find((emp) => employeeName === emp.firstName || employeeName === emp.lastName);
+  return employees.find(({ firstName, lastName }) => (
+    employeeName === firstName || employeeName === lastName
+  ));
 }
 
 module.exports = getEmployeeByName;

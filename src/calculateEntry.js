@@ -1,30 +1,31 @@
 const { prices } = require('../data/zoo_data');
 
 function countEntrants(entrants) {
-  // seu código aqui:
+  const template = { child: 0, adult: 0, senior: 0 };
+
   return entrants.reduce((acc, { age }) => {
     if (age < 18) {
       acc.child += 1;
-    } else if (age < 50) {
-      acc.adult += 1;
-    } else {
+    } else if (age >= 50) {
       acc.senior += 1;
+    } else {
+      acc.adult += 1;
     }
     return acc;
-  }, { child: 0, adult: 0, senior: 0 });
+  }, template);
 }
 
 function calculateEntry(entrants) {
-  // seu código aqui:
   if (!entrants || Object.keys(entrants).length === 0) {
     return 0;
   }
 
   const { child, adult, senior } = countEntrants(entrants);
-  let result = prices.child * child;
-  result += prices.adult * adult;
-  result += prices.senior * senior;
-  return result;
+  let totalPrice = child * prices.child;
+  totalPrice += adult * prices.adult;
+  totalPrice += senior * prices.senior;
+
+  return totalPrice;
 }
 
 module.exports = { calculateEntry, countEntrants };
